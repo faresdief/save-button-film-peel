@@ -411,7 +411,10 @@
 
     // a right pull is the same fold mirrored about the fold line itself, so the
     // loose film and the grip stay on the side the hand is pulling toward
-    if (s < 0) flapGroup.setAttribute('transform', `translate(${n(peelX * 2)} 0) scale(-1 1)`);
+    // the hand that grabbed the tab never changes sides: pulling right keeps the
+    // loose film and the grip on the right, folded over the line it is peeling from
+    const rightPull = s < 0;
+    if (rightPull) flapGroup.setAttribute('transform', `translate(${n(peelX * 2)} 0) scale(-1 1)`);
     else flapGroup.removeAttribute('transform');
 
     // the film is still stuck to the left of the peel line
@@ -431,7 +434,12 @@
       return;
     }
 
-    const fw = Math.min(peeled * 0.72 + (0.5 * peeled * peeled) / W, W * 1.12);
+    // left: the loose film folds back over the part still stuck down
+    // right: the film lifts off the right edge and stretches out to the hand,
+    //        which has already left the button, so the grip stays under the pointer
+    const fw = rightPull
+      ? Math.min((W - peelX) + Math.abs(s) * W, W * 2.4)
+      : Math.min(peeled * 0.72 + (0.5 * peeled * peeled) / W, W * 1.12);
     const x1 = peelX;
     const x0 = x1 - fw;
     const curl = clamp(5 + peeled * 0.05, 5, 15);
@@ -496,15 +504,11 @@
     const now = performance.now();
     const dx = (clientX - grab.x0) / r.width;   // > 0 = the hand moved right
 
-    if (!moving && Math.abs(dx) > 0.012) {
-      moving = true;
-      grab.dir = dx > 0 ? -1 : 1;              // -1 peels right, +1 peels left
-    }
-    if (!grab.dir) return;
+    if (!moving && Math.abs(dx) > 0.012) moving = true;
 
-    // pull left and the film folds left; pull right and it folds right.
-    // once a direction is chosen the fold never flips mid-gesture.
-    setS(grab.dir > 0 ? Math.max(0, -dx) : Math.min(0, -dx));
+    // the film follows the hand both ways, so backing up inside one drag retracts
+    // the peel instead of hitting a wall, and reversing picks up the other edge
+    setS(-dx);
 
     const dt = Math.max(1, now - grab.lastT);
     const inst = ((clientX - grab.lastX) / r.width) / (dt / 1000);   // widths per second
