@@ -13,13 +13,14 @@
     --btn-h: 142px;
     --s: 1;
     --ink: #0e1424;
-    --muted: #98a0b0;
+    --muted: #5f6b80;
   }
 
   * { box-sizing: border-box; }
 
   html, body {
     height: 100%;
+    overflow: hidden;
   }
 
   body {
@@ -37,7 +38,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 54px;
+    gap: 56px;
     transform: scale(var(--s));
     transform-origin: center center;
   }
@@ -80,7 +81,7 @@
 
   .btn:focus-visible {
     outline: 2px solid #1d4ed8;
-    outline-offset: 6px;
+    outline-offset: 3px;
   }
 
   /* the peel grip and Replay are keyboard stops too, so they get the same ring */
@@ -205,7 +206,7 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-    border-radius: 0 18px 18px 0;
+    border-radius: 0 16px 16px 0;
     background: linear-gradient(180deg, #fbfcfe 0%, #e6e8ee 46%, #eceef3 100%);
     box-shadow:
       0 8px 14px -8px rgba(40, 60, 140, 0.42),
@@ -225,6 +226,14 @@
     background: rgba(128, 138, 158, 0.5);
   }
 
+  /* the grip keeps a 44px touch area on phones, where the stage is scaled down */
+  .tab::before {
+    content: "";
+    position: absolute;
+    inset: -6px -25px;
+    inset: calc(-6px / var(--s)) calc(-25px / var(--s));
+  }
+
   .peel.is-peeling .tab { cursor: grabbing; }
 
   .peel.is-peeling .tab,
@@ -242,16 +251,20 @@
     position: relative;
     display: grid;
     place-items: center;
-    min-height: 34px;
+    min-height: 36px;
     width: 100%;
   }
 
   .hint {
     grid-area: 1 / 1;
     margin: 0;
+    /* the stage is scaled down on phones, so the caption cancels that scale out */
     font-size: 14px;
+    line-height: 1.4;
     letter-spacing: 0.005em;
     color: var(--muted);
+    transform: scale(calc(1 / var(--s)));
+    transform-origin: center center;
     transition: opacity 0.35s ease;
   }
 
@@ -273,7 +286,8 @@
     background: #fff;
     color: #59627a;
     font: inherit;
-    font-size: 11.5px;
+    font-size: 14px;
+    line-height: 1.3;
     font-weight: 600;
     letter-spacing: 0.012em;
     cursor: pointer;
@@ -282,12 +296,12 @@
       transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1);
   }
 
-  /* keeps a comfortable touch target without a bigger-looking chip */
-  .replay::after { content: ""; position: absolute; inset: -6px; border-radius: inherit; }
+  /* keeps a comfortable 44px touch target without a bigger-looking chip */
+  .replay::after { content: ""; position: absolute; inset: -8px; border-radius: inherit; }
 
   .replay svg {
-    width: 13px;
-    height: 13px;
+    width: 16px;
+    height: 16px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.9;
@@ -296,7 +310,7 @@
   }
 
   .replay:hover { background: #f5f7fb; border-color: #ccd4e0; color: #3d4763; }
-  .replay:active { transform: scale(var(--rs, 1)) scale(0.96); }
+  .replay:active { transform: scale(var(--rs, 1)) scale(0.98); }
   .replay[hidden] { display: none; }
 
   .credit {
@@ -306,8 +320,9 @@
     bottom: 18px;
     margin: 0;
     text-align: center;
-    font-size: 12px;
-    color: #b3b9c6;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #6b7280;
   }
 
   .credit a { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; }
@@ -911,8 +926,8 @@
     );
     const clamped = Math.max(0.4, s);
     document.documentElement.style.setProperty('--s', clamped.toFixed(3));
-    // the small Replay chip keeps a usable size on phones, where the whole stage is scaled down
-    document.documentElement.style.setProperty('--rs', Math.min(1.75, Math.max(1, 0.92 / clamped)).toFixed(3));
+    // the Replay chip cancels the stage scale, so it keeps its authored size on phones
+    document.documentElement.style.setProperty('--rs', Math.min(2.2, 1 / clamped).toFixed(3));
   }
 
   window.addEventListener('resize', fit);
@@ -922,6 +937,5 @@
 </script>
 </body>
 </html>
-
 
 
