@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Save — Film Peel</title>
+<meta name="description" content="A Save button concept: peel the protective film off the button, then tap it. The label blurs from Save to Saved." />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%234670fb'/%3E%3Crect x='44' y='22' width='14' height='20' rx='6' fill='%23e3e7ef'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --btn-w: 372px;
+    --btn-h: 142px;
+    --s: 1;
+    --ink: #0e1424;
+    --muted: #98a0b0;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #ffffff;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 54px;
+    transform: scale(var(--s));
+    transform-origin: center center;
+  }
+
+  /* ---------- the button ---------- */
+
+  .peel {
+    position: relative;
+    width: var(--btn-w);
+    height: var(--btn-h);
+    isolation: isolate;
+  }
+
+  .btn {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--btn-h) / 2);
+    background:
+      radial-gradient(120% 88% at 50% -14%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 64%),
+      linear-gradient(180deg, #4f78ff 0%, #4670fb 26%, #3c69f5 56%, #335fef 80%, #2e5aeb 100%);
+    box-shadow:
+      0 34px 50px -24px rgba(44, 82, 222, 0.7),
+      0 14px 22px -14px rgba(44, 82, 222, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      inset 0 -12px 20px -10px rgba(16, 34, 138, 0.34);
+    color: #fff;
+    font: inherit;
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-shadow: 0 1px 2px rgba(18, 38, 120, 0.28);
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.18s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid #1d4ed8;
+    outline-offset: 6px;
+  }
+
+  .btn:active {
+    transform: scale(0.986) translateY(1px);
+    box-shadow:
+      0 20px 30px -22px rgba(46, 86, 226, 0.6),
+      0 8px 14px -14px rgba(46, 86, 226, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -10px 18px -10px rgba(16, 34, 138, 0.34);
+  }
+
+  .lbl {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transition: opacity 0.2s ease, filter 0.2s ease;
+    will-change: opacity, filter;
+  }
+
+  .lbl--saved {
+    opacity: 0;
+    filter: blur(9px);
+  }
+
+  .btn.is-saved .lbl--save {
+    opacity: 0;
+    filter: blur(9px);
+  }
+
+  .btn.is-saved .lbl--saved {
+    opacity: 1;
+    filter: blur(0);
+  }
+
+  /* ---------- the protective film ---------- */
+
+  .film {
+    position: absolute;
+    z-index: 2;
+    left: -470px;
+    top: -95px;
+    width: 640px;
+    height: 340px;
+    pointer-events: none;
+    overflow: visible;
+    will-change: transform, opacity, filter;
+  }
+
+  /* blocks the button while the film is still on */
+  .guard {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: calc(var(--btn-h) / 2);
+    cursor: default;
+    touch-action: none;
+  }
+
+  /* pull tab at the film's right edge */
+  .tab {
+    position: absolute;
+    z-index: 4;
+    top: 50%;
+    right: -32px;
+    width: 38px;
+    height: 90px;
+    margin-top: -45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 0 18px 18px 0;
+    background: linear-gradient(180deg, #fbfcfe 0%, #e6e8ee 46%, #eceef3 100%);
+    box-shadow:
+      0 8px 14px -8px rgba(40, 60, 140, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -2px 3px rgba(140, 150, 175, 0.28);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .tab i {
+    display: block;
+    width: 2px;
+    height: 15px;
+    border-radius: 2px;
+    background: rgba(128, 138, 158, 0.5);
+  }
+
+  .peel.is-peeling .tab { cursor: grabbing; }
+
+  .peel.is-peeling .tab,
+  .peel.is-gone .tab {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .tab { transition: opacity 0.14s ease; }
+
+  /* ---------- footer bits ---------- */
+
+  .hint {
+    margin: 0;
+    font-size: 14px;
+    letter-spacing: 0.005em;
+    color: var(--muted);
+    transition: opacity 0.35s ease;
+  }
+
+  .hint.is-hidden { opacity: 0; }
+
+  .replay {
+    margin: -34px 0 0;
+    padding: 8px 16px;
+    border: 1px solid #e4e7ee;
+    border-radius: 999px;
+    background: #fff;
+    color: #4a5265;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .replay:hover { background: #f6f7fa; border-color: #d7dbe4; }
+  .replay[hidden] { display: none; }
+
+  .credit {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 18px;
+    margin: 0;
+    text-align: center;
+    font-size: 12px;
+    color: #b3b9c6;
+  }
+
+  .credit a { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lbl, .btn, .hint { transition-duration: 0.01ms; }
+  }
+</style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="peel" id="peel">
+      <button class="btn" id="btn" type="button" aria-pressed="false">
+        <span class="lbl lbl--save">Save</span>
+        <span class="lbl lbl--saved">Saved</span>
+      </button>
+
+      <svg class="film" id="film" viewBox="-470 -95 640 340" aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id="clipPill"><rect x="0" y="0" width="372" height="142" rx="71" /></clipPath>
+          <clipPath id="clipRest"><rect id="restRect" x="0" y="0" width="372" height="142" /></clipPath>
+          <linearGradient id="frost" x1="0" y1="0" x2="0.3" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.16" />
+            <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05" />
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0.12" />
+          </linearGradient>
+          <linearGradient id="sheenGrad" x1="0" y1="0" x2="0.4" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0" />
+            <stop offset="0.14" stop-color="#ffffff" stop-opacity="0.03" />
+            <stop offset="0.3" stop-color="#ffffff" stop-opacity="0.19" />
+            <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.07" />
+            <stop offset="0.56" stop-color="#ffffff" stop-opacity="0.14" />
+            <stop offset="0.72" stop-color="#ffffff" stop-opacity="0.03" />
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="flapSheenGrad" x1="0" y1="0" x2="1" y2="0.35">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.2" />
+            <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.02" />
+            <stop offset="0.72" stop-color="#ffffff" stop-opacity="0.1" />
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0.22" />
+          </linearGradient>
+          <linearGradient id="flapFill" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.22" />
+            <stop offset="0.3" stop-color="#e8eefc" stop-opacity="0.11" />
+            <stop offset="0.62" stop-color="#ffffff" stop-opacity="0.1" />
+            <stop offset="0.88" stop-color="#ffffff" stop-opacity="0.22" />
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0.34" />
+          </linearGradient>
+          <linearGradient id="curlFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.02" />
+            <stop offset="0.26" stop-color="#ffffff" stop-opacity="0.4" />
+            <stop offset="0.54" stop-color="#c9d6f4" stop-opacity="0.16" />
+            <stop offset="0.8" stop-color="#ffffff" stop-opacity="0.36" />
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0.02" />
+          </linearGradient>
+          <linearGradient id="creaseFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3b5090" stop-opacity="0" />
+            <stop offset="0.4" stop-color="#3b5090" stop-opacity="0.12" />
+            <stop offset="0.62" stop-color="#3b5090" stop-opacity="0.08" />
+            <stop offset="1" stop-color="#3b5090" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="liftGlowGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.3" />
+            <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.1" />
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+          </linearGradient>
+          <filter id="softShadow" x="-70%" y="-70%" width="280%" height="280%">
+            <feGaussianBlur stdDeviation="9" />
+          </filter>
+        </defs>
+
+        <g id="filmGroup">
+          <g clip-path="url(#clipRest)">
+            <rect x="0" y="0" width="372" height="142" rx="71" fill="url(#frost)" />
+            <rect x="0" y="0" width="372" height="142" rx="71" fill="url(#sheenGrad)" />
+          </g>
+
+          <path id="liftGlowPath" fill="url(#liftGlowGrad)" opacity="0" clip-path="url(#clipPill)" />
+          <path id="flapShadow" fill="#1b2a63" opacity="0.32" filter="url(#softShadow)" />
+          <path id="flap" fill="url(#flapFill)" />
+          <path id="flapSheen" fill="url(#flapSheenGrad)" />
+          <path id="flapRim" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1" />
+          <path id="crease" fill="url(#creaseFill)" />
+          <path id="curl" fill="url(#curlFill)" />
+          <path id="peelEdge" fill="none" stroke="#ffffff" stroke-opacity="0.72" stroke-width="1.4" stroke-linecap="round" />
+
+          <g id="flapTab" opacity="0">
+            <rect x="0" y="0" width="34" height="74" rx="15" fill="#ffffff" fill-opacity="0.5" />
+            <rect x="11" y="27" width="2" height="18" rx="1" fill="#8f9bb3" fill-opacity="0.38" />
+            <rect x="16" y="27" width="2" height="18" rx="1" fill="#8f9bb3" fill-opacity="0.38" />
+            <rect x="21" y="27" width="2" height="18" rx="1" fill="#8f9bb3" fill-opacity="0.38" />
+          </g>
+        </g>
+      </svg>
+
+      <div class="tab" id="tab" role="button" tabindex="0" aria-label="Peel off the protective film"><i></i><i></i><i></i></div>
+      <div class="guard" id="guard"></div>
+    </div>
+
+    <p class="hint" id="hint">Peel the film, then tap Save</p>
+    <button class="replay" id="replay" type="button" hidden>Replay</button>
+  </main>
+
+  <p class="credit">Interaction concept by <a href="https://x.com/ozkanhancioglu" target="_blank" rel="noreferrer noopener">ozkan</a> · rebuilt in HTML, CSS &amp; SVG</p>
+
+<script>
+(() => {
+  const W = 372;
+  const H = 142;
+
+  const peelEl = document.getElementById('peel');
+  const btn = document.getElementById('btn');
+  const tab = document.getElementById('tab');
+  const guard = document.getElementById('guard');
+  const hint = document.getElementById('hint');
+  const replay = document.getElementById('replay');
+  const group = document.getElementById('filmGroup');
+  const restRect = document.getElementById('restRect');
+  const flap = document.getElementById('flap');
+  const flapShadow = document.getElementById('flapShadow');
+  const flapSheen = document.getElementById('flapSheen');
+  const flapRim = document.getElementById('flapRim');
+  const curlEl = document.getElementById('curl');
+  const creaseEl = document.getElementById('crease');
+  const liftGlowEl = document.getElementById('liftGlowPath');
+  const edgeEl = document.getElementById('peelEdge');
+  const flapTab = document.getElementById('flapTab');
+
+  const DETACH_AT = 0.5;   // release past halfway and the film comes off
+  const NUDGE = 0.045;     // the small tug when you tap the film itself
+
+  let p = 0;               // 0 = film fully on, 1 = peel line at the left edge
+  let dragging = false;
+  let moving = false;      // a drag actually started moving
+  let busy = false;        // an animation owns the film right now
+  let filmGone = false;
+  let saved = false;
+  let raf = 0;
+
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const n = v => v.toFixed(2);
+
+  /* ---------- geometry ---------- */
+
+  function flapPath(x0, x1, top, bot, curl, lift) {
+    const w = Math.max(1, x1 - x0);
+    const r = Math.min(H * 0.56, w * 0.62);
+    const mid = (top + bot) / 2;
+    return [
+      `M ${n(x1)} ${n(top)}`,
+      `C ${n(x1 - w * 0.34)} ${n(top - 6 * lift)}, ${n(x0 + r * 0.95)} ${n(top - 9 * lift)}, ${n(x0 + r * 0.55)} ${n(top - 3 * lift)}`,
+      `C ${n(x0 + r * 0.14)} ${n(top - 1)}, ${n(x0 - 1)} ${n(top + r * 0.6)}, ${n(x0)} ${n(mid - r * 0.12)}`,
+      `C ${n(x0 - 1)} ${n(mid + r * 0.5)}, ${n(x0 + r * 0.2)} ${n(bot + 2)}, ${n(x0 + r * 0.6)} ${n(bot + 3 * lift)}`,
+      `C ${n(x0 + r * 1.05)} ${n(bot + 8 * lift)}, ${n(x1 - w * 0.34)} ${n(bot + 7 * lift)}, ${n(x1)} ${n(bot)}`,
+      `Q ${n(x1 - curl * 1.9)} ${n(mid)} ${n(x1)} ${n(top)}`,
+      'Z'
+    ].join(' ');
+  }
+
+  function curlPath(x1, top, bot, curl) {
+    const mid = (top + bot) / 2;
+    return [
+      `M ${n(x1)} ${n(top)}`,
+      `Q ${n(x1 - curl * 1.7)} ${n(mid)} ${n(x1)} ${n(bot)}`,
+      `Q ${n(x1 - curl * 0.55)} ${n(mid)} ${n(x1)} ${n(top)}`,
+      'Z'
+    ].join(' ');
+  }
+
+  function creasePath(x1, top, bot, curl) {
+    const mid = (top + bot) / 2;
+    return [
+      `M ${n(x1)} ${n(top)}`,
+      `Q ${n(x1 - curl * 2.4)} ${n(mid)} ${n(x1)} ${n(bot)}`,
+      `Q ${n(x1 - curl * 3.1)} ${n(mid)} ${n(x1)} ${n(top)}`,
+      'Z'
+    ].join(' ');
+  }
+
+  function render() {
+    const peelX = W * (1 - p);
+    const peeled = W - peelX;
+
+    // the film is still stuck to the left of the peel line
+    restRect.setAttribute('x', '0');
+    restRect.setAttribute('width', n(Math.max(0, peelX)));
+
+    if (peeled < 0.6) {
+      flap.setAttribute('d', '');
+      flapShadow.setAttribute('d', '');
+      flapSheen.setAttribute('d', '');
+      flapRim.setAttribute('d', '');
+      curlEl.setAttribute('d', '');
+      creaseEl.setAttribute('d', '');
+      edgeEl.setAttribute('d', '');
+      flapTab.setAttribute('opacity', '0');
+      liftGlowEl.setAttribute('opacity', '0');
+      return;
+    }
+
+    const fw = Math.min(peeled * 0.72 + (0.5 * peeled * peeled) / W, W * 1.12);
+    const x1 = peelX;
+    const x0 = x1 - fw;
+    const curl = clamp(5 + peeled * 0.05, 5, 15);
+    const lift = Math.min(1, peeled / (W * 0.55));
+    const top = 2 - 8 * lift;
+    const bot = H - 2 + 9 * lift;
+
+    const d = flapPath(x0, x1, top, bot, curl, lift);
+    flap.setAttribute('d', d);
+    flapShadow.setAttribute('d', d);
+    flapShadow.setAttribute('transform', `translate(${n(-9 - 7 * lift)} ${n(10 + 10 * lift)})`);
+    flapSheen.setAttribute('d', d);
+    flapRim.setAttribute('d', d);
+    curlEl.setAttribute('d', curlPath(x1, top, bot, curl));
+    creaseEl.setAttribute('d', creasePath(x1, top, bot, curl));
+    edgeEl.setAttribute('d', `M ${n(x1)} ${n(top)} L ${n(x1)} ${n(bot)}`);
+
+    // light the lifted film throws onto the bare button just right of the fold
+    liftGlowEl.setAttribute('d', `M ${n(x1)} 0 H ${n(Math.min(W, x1 + 64))} V ${H} H ${n(x1)} Z`);
+    liftGlowEl.setAttribute('opacity', n(0.42 * lift));
+
+    const mid = (top + bot) / 2;
+    flapTab.setAttribute('opacity', n(clamp((peeled - 16) / 40, 0, 1)));
+    flapTab.setAttribute('transform',
+      `translate(${n(x0 + 4)} ${n(mid)}) rotate(${n(-7 * lift)}) translate(-34 -37)`);
+  }
+
+  function setP(v) {
+    p = clamp(v, 0, 1);
+    render();
+  }
+
+  function animateTo(target, duration, ease, done) {
+    cancelAnimationFrame(raf);
+    const from = p;
+    const start = performance.now();
+    const step = now => {
+      const t = clamp((now - start) / duration, 0, 1);
+      setP(from + (target - from) * ease(t));
+      if (t < 1) raf = requestAnimationFrame(step);
+      else if (done) done();
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  /* ---------- peeling ---------- */
+
+  function beginDrag() {
+    if (filmGone || busy) return;
+    dragging = true;
+    moving = false;
+    hint.classList.add('is-hidden');
+    peelEl.classList.add('is-peeling');
+  }
+
+  function dragTo(clientX) {
+    const r = btn.getBoundingClientRect();
+    const x = (clientX - r.left) / r.width;
+    if (!moving && Math.abs(1 - x - p) > 0.02) moving = true;
+    setP(1 - x);
+  }
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    peelEl.classList.remove('is-peeling');
+    if (p >= DETACH_AT) detach();
+    else if (p > 0.015) animateTo(0, 420, easeOut);
+    else { setP(0); hint.classList.remove('is-hidden'); }
+  }
+
+  function detach() {
+    if (filmGone) return;
+    filmGone = true;
+    busy = true;
+    guard.style.pointerEvents = 'none';
+    tab.style.pointerEvents = 'none';
+
+    const start = performance.now();
+    const duration = 640;
+    const cx = W * 0.32;
+    const cy = H / 2;
+
+    const step = now => {
+      const t = clamp((now - start) / duration, 0, 1);
+      const e = easeOut(t);
+      group.setAttribute('transform',
+        `translate(${n(-118 * e)} ${n(56 * e)}) rotate(${n(-17 * e)} ${n(cx)} ${n(cy)})`);
+      group.setAttribute('opacity', String(Math.max(0, 1 - Math.pow(t, 1.4))));
+      group.style.filter = `blur(${n(3.4 * e)}px)`;
+      if (t < 1) requestAnimationFrame(step);
+      else {
+        group.style.display = 'none';
+        guard.style.display = 'none';
+        tab.style.display = 'none';
+        busy = false;
+        btn.focus({ preventScroll: true });
+      }
+    };
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- pointer + keyboard ---------- */
+
+  tab.addEventListener('pointerdown', e => {
+    if (filmGone || busy) return;
+    e.preventDefault();
+    tab.setPointerCapture(e.pointerId);
+    beginDrag();
+    dragTo(e.clientX);
+  });
+
+  tab.addEventListener('pointermove', e => {
+    if (dragging) dragTo(e.clientX);
+  });
+
+  tab.addEventListener('pointerup', endDrag);
+  tab.addEventListener('pointercancel', endDrag);
+
+  tab.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (filmGone || busy) return;
+    e.preventDefault();
+    hint.classList.add('is-hidden');
+    animateTo(1, 720, easeInOut, detach);
+  });
+
+  guard.addEventListener('pointerdown', e => {
+    if (filmGone || busy) return;
+    guard.setPointerCapture(e.pointerId);
+    beginDrag();
+    dragTo(e.clientX);
+  });
+
+  guard.addEventListener('pointermove', e => {
+    if (dragging) dragTo(e.clientX);
+  });
+
+  guard.addEventListener('pointerup', () => {
+    if (!dragging) return;
+    if (!moving) {
+      dragging = false;
+      peelEl.classList.remove('is-peeling');
+      animateTo(NUDGE, 150, easeOut, () => animateTo(0, 320, easeInOut));
+      return;
+    }
+    endDrag();
+  });
+
+  guard.addEventListener('pointercancel', endDrag);
+
+  /* ---------- the button ---------- */
+
+  btn.addEventListener('click', () => {
+    if (!filmGone || busy) return;
+    saved = !saved;
+    btn.classList.toggle('is-saved', saved);
+    btn.setAttribute('aria-pressed', String(saved));
+    if (saved) setTimeout(() => { replay.hidden = false; }, 520);
+    else replay.hidden = true;
+  });
+
+  replay.addEventListener('click', () => {
+    saved = false;
+    btn.classList.remove('is-saved');
+    btn.setAttribute('aria-pressed', 'false');
+    replay.hidden = true;
+    filmGone = false;
+    group.style.display = '';
+    group.style.filter = '';
+    group.removeAttribute('transform');
+    group.setAttribute('opacity', '1');
+    guard.style.display = '';
+    guard.style.pointerEvents = '';
+    tab.style.display = '';
+    tab.style.pointerEvents = '';
+    peelEl.classList.remove('is-peeling');
+    setP(0);
+    hint.classList.remove('is-hidden');
+  });
+
+  /* ---------- fit the stage to the viewport ---------- */
+
+  function fit() {
+    const s = Math.min(
+      1,
+      (window.innerWidth - 64) / (W + 210),
+      (window.innerHeight - 180) / (H + 120)
+    );
+    document.documentElement.style.setProperty('--s', Math.max(0.4, s).toFixed(3));
+  }
+
+  window.addEventListener('resize', fit);
+  fit();
+  setP(0);
+})();
+</script>
+</body>
+</html>
