@@ -291,13 +291,14 @@
           </filter>
         </defs>
 
-        <g id="mirror"><g id="filmGroup">
+        <g id="filmGroup">
           <g clip-path="url(#clipRest)">
             <rect x="0" y="0" width="372" height="142" rx="71" fill="url(#frost)" />
             <rect x="0" y="0" width="372" height="142" rx="71" fill="url(#sheenGrad)" />
           </g>
 
           <path id="liftGlowPath" fill="url(#liftGlowGrad)" opacity="0" clip-path="url(#clipPill)" />
+          <g id="flapGroup">
           <path id="flapShadow" fill="#1b2a63" opacity="0.32" filter="url(#softShadow)" />
           <path id="flap" fill="url(#flapFill)" />
           <path id="flapSheen" fill="url(#flapSheenGrad)" />
@@ -312,7 +313,8 @@
             <rect x="16" y="27" width="2" height="18" rx="1" fill="#8f9bb3" fill-opacity="0.38" />
             <rect x="21" y="27" width="2" height="18" rx="1" fill="#8f9bb3" fill-opacity="0.38" />
           </g>
-        </g></g>
+          </g>
+        </g>
       </svg>
 
       <div class="tab" id="tab" role="button" tabindex="0" aria-label="Peel off the protective film"><i></i><i></i><i></i></div>
@@ -336,7 +338,7 @@
   const guard = document.getElementById('guard');
   const hint = document.getElementById('hint');
   const replay = document.getElementById('replay');
-  const mirrorEl = document.getElementById('mirror');
+  const flapGroup = document.getElementById('flapGroup');
   const group = document.getElementById('filmGroup');
   const restRect = document.getElementById('restRect');
   const flap = document.getElementById('flap');
@@ -407,13 +409,10 @@
     const peelX = W * (1 - a);
     const peeled = W - peelX;
 
-    // peeling to the right is the same fold mirrored about the button's centre
-    if (a > 0.0008) {
-      if (s < 0) mirrorEl.setAttribute('transform', `translate(${W} 0) scale(-1 1)`);
-      else mirrorEl.removeAttribute('transform');
-    } else {
-      mirrorEl.removeAttribute('transform');
-    }
+    // a right pull is the same fold mirrored about the fold line itself, so the
+    // loose film and the grip stay on the side the hand is pulling toward
+    if (s < 0) flapGroup.setAttribute('transform', `translate(${n(peelX * 2)} 0) scale(-1 1)`);
+    else flapGroup.removeAttribute('transform');
 
     // the film is still stuck to the left of the peel line
     restRect.setAttribute('x', '0');
