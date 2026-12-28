@@ -26,3 +26,7 @@ Open `index.html` in a browser. That is all.
 ---
 
 Interaction concept by [ozkan](https://x.com/ozkanhancioglu). This is an independent rebuild in HTML, CSS and SVG.
+
+## Notes
+
+This is a concept demo, not a published component. The interaction lives entirely in `index.html`.
