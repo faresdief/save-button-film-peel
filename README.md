@@ -36,3 +36,4 @@ It also works offline once the file is saved: nothing is fetched from the networ
 ## Files
 
 - `index.html` — the whole demo: markup, styles and script.
+- `README.md` — this page.
