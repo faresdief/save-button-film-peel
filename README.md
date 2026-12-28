@@ -32,3 +32,7 @@ Interaction concept by [ozkan](https://x.com/ozkanhancioglu). This is an indepen
 This is a concept demo, not a published component. The interaction lives entirely in `index.html`.
 
 It also works offline once the file is saved: nothing is fetched from the network.
+
+## Files
+
+- `index.html` — the whole demo: markup, styles and script.
